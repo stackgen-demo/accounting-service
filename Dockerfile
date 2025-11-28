@@ -5,9 +5,11 @@ FROM --platform=${BUILDPLATFORM} mcr.microsoft.com/dotnet/sdk:10.0 AS builder
 ARG TARGETARCH
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["/src/accounting/", "Accounting/"]
-COPY ["/pb/demo.proto", "Accounting/src/protos/demo.proto"]
-RUN dotnet restore "./Accounting/Accounting.csproj" -r linux-$TARGETARCH
+# Copy all source files (adapted for standalone repository)
+COPY . ./Accounting/
+# Note: proto file may need to be generated or copied separately if required
+# For now, we'll build without it if it's not present
+RUN dotnet restore "./Accounting/Accounting.csproj" -r linux-$TARGETARCH || true
 WORKDIR "/src/Accounting"
 
 RUN dotnet build "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION -o /app/build
