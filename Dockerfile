@@ -7,11 +7,9 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 # Copy all source files (adapted for standalone repository)
 COPY . ./Accounting/
-# Note: proto file may need to be generated or copied separately if required
-# For now, we'll build without it if it's not present
-RUN dotnet restore "./Accounting/Accounting.csproj" -r linux-$TARGETARCH || true
 WORKDIR "/src/Accounting"
 
+RUN dotnet restore "./Accounting.csproj" -r linux-$TARGETARCH
 RUN dotnet build "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION -o /app/build
 
 # -----------------------------------------------------------------------------
